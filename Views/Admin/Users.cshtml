@@ -1,0 +1,84 @@
+@model List<AdminUserViewModel>
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people me-2 text-primary"></i>User Management</h2>
+    <span class="badge bg-primary fs-6">@Model.Count users</span>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Organization</th>
+                        <th>Role</th>
+                        <th>Registered</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold align-middle">@user.FullName</td>
+                            <td class="align-middle">@user.Email</td>
+                            <td class="align-middle text-muted">@(user.Organization ?? "—")</td>
+                            <td class="align-middle">
+                                @if (user.Role == "Admin")
+                                {
+                                    <span class="badge bg-danger">Admin</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">Auditor</span>
+                                }
+                            </td>
+                            <td class="align-middle">
+                                <small class="text-muted">@user.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</small>
+                            </td>
+                            <td class="align-middle text-end">
+                                <div class="d-flex gap-2 justify-content-end">
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <form asp-action="ChangeRole" method="post">
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <input type="hidden" name="newRole" value="Auditor" />
+                                            <button type="submit" class="btn btn-sm btn-outline-primary"
+                                                    onclick="return confirm('Change role to Auditor?')">
+                                                <i class="bi bi-person-down me-1"></i>Make Auditor
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="ChangeRole" method="post">
+                                            <input type="hidden" name="userId" value="@user.Id" />
+                                            <input type="hidden" name="newRole" value="Admin" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning"
+                                                    onclick="return confirm('Promote to Admin?')">
+                                                <i class="bi bi-person-up me-1"></i>Make Admin
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-action="DeleteUser" method="post">
+                                        <input type="hidden" name="userId" value="@user.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Delete this user?')">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

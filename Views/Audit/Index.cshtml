@@ -1,0 +1,94 @@
+@model MyAuditsViewModel
+@{
+    ViewData["Title"] = "My Audits";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clipboard-check me-2 text-primary"></i>My Audits</h2>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>New Audit
+    </a>
+</div>
+
+@if (Model.Audits.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Standard</th>
+                            <th>Level</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var audit in Model.Audits)
+                        {
+                            <tr>
+                                <td class="fw-semibold align-middle">@audit.ProjectName</td>
+                                <td class="align-middle"><small class="text-muted">@audit.StandardName</small></td>
+                                <td class="align-middle"><span class="badge bg-info text-dark">Level @audit.TargetLevel</span></td>
+                                <td class="align-middle" style="min-width:150px">
+                                    <div class="progress mb-1" style="height:8px">
+                                        <div class="progress-bar @(audit.CompletionPercent >= 100 ? "bg-success" : "bg-primary")"
+                                             style="width:@audit.CompletionPercent%"></div>
+                                    </div>
+                                    <small class="text-muted">@audit.AnsweredItems / @audit.TotalItems items (@audit.CompletionPercent%)</small>
+                                </td>
+                                <td class="align-middle">
+                                    @if (audit.Status == AuditSessionStatus.Completed)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i>Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>In Progress</span>
+                                    }
+                                </td>
+                                <td class="align-middle"><small class="text-muted">@audit.UpdatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</small></td>
+                                <td class="align-middle text-end">
+                                    <div class="btn-group btn-group-sm">
+                                        @if (audit.Status == AuditSessionStatus.InProgress)
+                                        {
+                                            <a asp-action="Checklist" asp-route-id="@audit.Id" class="btn btn-primary">
+                                                <i class="bi bi-pencil me-1"></i>Resume
+                                            </a>
+                                        }
+                                        <a asp-controller="Report" asp-action="Index" asp-route-id="@audit.Id" class="btn btn-outline-secondary">
+                                            <i class="bi bi-bar-chart me-1"></i>Report
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@audit.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Delete this audit? This cannot be undone.')">
+                                            <button type="submit" class="btn btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            <i class="bi bi-clipboard-x fs-1 d-block mb-3"></i>
+            <h5>No audits yet</h5>
+            <p>Start your first ASVS security audit.</p>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>Start New Audit
+            </a>
+        </div>
+    </div>
+}

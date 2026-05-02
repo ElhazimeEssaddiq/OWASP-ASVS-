@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ASVS Security Auditor</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-primary-dark shadow-sm">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-shield-check me-2"></i>ASVS Security Auditor
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse" id="navbarMain">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <ul class="navbar-nav me-auto">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Audit" asp-action="Index">
+                                    <i class="bi bi-clipboard-check me-1"></i>My Audits
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Audit" asp-action="Create">
+                                    <i class="bi bi-plus-circle me-1"></i>New Audit
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                        <i class="bi bi-gear me-1"></i>Admin
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-dark">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Standards">
+                                                <i class="bi bi-file-earmark-text me-2"></i>Standards
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="Users">
+                                                <i class="bi bi-people me-2"></i>Users
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Admin" asp-action="AllAudits">
+                                                <i class="bi bi-list-check me-2"></i>All Audits
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                        </ul>
+                        <div class="navbar-nav ms-auto align-items-center">
+                            <span class="nav-item text-light me-3">
+                                <i class="bi bi-person-circle me-1"></i>@User.Identity.Name
+                            </span>
+                            <form method="post" asp-controller="Account" asp-action="Logout" class="d-inline">
+                                <button type="submit" class="btn btn-outline-light btn-sm">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                                </button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container-fluid py-4 px-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>@TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i>@TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Warning"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>@TempData["Warning"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer mt-auto py-3 bg-dark text-light">
+        <div class="container text-center">
+            <small>&copy; @DateTime.Now.Year ASVS Security Auditor — Powered by OWASP ASVS</small>
+        </div>
+    </footer>
+
+    <div id="toast-container" class="position-fixed bottom-0 end-0 p-3" style="z-index:9999"></div>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <div id="chatbot-widget">
+            <button id="chatbot-toggle" type="button" title="Security Audit Assistant">
+                <i class="bi bi-robot"></i>
+            </button>
+            <div id="chatbot-panel" class="shadow-lg">
+                <div id="chatbot-header" class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <i class="bi bi-robot me-2"></i>
+                        <strong>Audit Assistant</strong>
+                    </div>
+                    <button type="button" id="chatbot-close" class="btn-close btn-close-white" aria-label="Close"></button>
+                </div>
+                <div id="chatbot-messages">
+                    <div class="chatbot-msg bot">
+                        Hello! I can help you with security norms and standards (ASVS, ISO 27001, NIST, GDPR...). Ask me anything.
+                    </div>
+                </div>
+                <div id="chatbot-typing" class="chatbot-msg bot d-none"><em>Assistant is typing...</em></div>
+                <form id="chatbot-form" class="d-flex p-2 border-top">
+                    <input type="text" id="chatbot-input" class="form-control form-control-sm me-2"
+                           placeholder="Ask about a security norm..." maxlength="2000" autocomplete="off" required />
+                    <button type="submit" class="btn btn-primary btn-sm" id="chatbot-send">
+                        <i class="bi bi-send"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <style>
+            #chatbot-widget { position: fixed; bottom: 20px; right: 20px; z-index: 10000; font-family: inherit; }
+            #chatbot-toggle { width: 56px; height: 56px; border-radius: 50%; border: none;
+                background: #0d6efd; color: white; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,.25); cursor: pointer; }
+            #chatbot-toggle:hover { background: #0b5ed7; }
+            #chatbot-panel { display: none; position: absolute; bottom: 70px; right: 0; width: 360px;
+                max-width: calc(100vw - 40px); height: 480px; max-height: calc(100vh - 100px);
+                background: white; border-radius: 12px; overflow: hidden; flex-direction: column; }
+            #chatbot-panel.open { display: flex; }
+            #chatbot-header { background: #0d6efd; color: white; padding: 12px 16px; }
+            #chatbot-messages { flex: 1; overflow-y: auto; padding: 12px; background: #f8f9fa; }
+            .chatbot-msg { padding: 8px 12px; border-radius: 12px; margin-bottom: 8px; max-width: 85%;
+                white-space: pre-wrap; word-wrap: break-word; font-size: 14px; line-height: 1.4; }
+            .chatbot-msg.bot { background: white; border: 1px solid #dee2e6; align-self: flex-start; margin-right: auto; }
+            .chatbot-msg.user { background: #0d6efd; color: white; align-self: flex-end; margin-left: auto; }
+            #chatbot-messages { display: flex; flex-direction: column; }
+            #chatbot-input:focus { box-shadow: none; border-color: #0d6efd; }
+        </style>
+
+        <script>
+            (function () {
+                const toggle = document.getElementById('chatbot-toggle');
+                const panel = document.getElementById('chatbot-panel');
+                const closeBtn = document.getElementById('chatbot-close');
+                const form = document.getElementById('chatbot-form');
+                const input = document.getElementById('chatbot-input');
+                const sendBtn = document.getElementById('chatbot-send');
+                const messages = document.getElementById('chatbot-messages');
+                const typing = document.getElementById('chatbot-typing');
+                const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+                function appendMsg(text, who) {
+                    const div = document.createElement('div');
+                    div.className = 'chatbot-msg ' + who;
+                    div.textContent = text;
+                    messages.appendChild(div);
+                    messages.scrollTop = messages.scrollHeight;
+                }
+
+                toggle.addEventListener('click', () => {
+                    panel.classList.toggle('open');
+                    if (panel.classList.contains('open')) input.focus();
+                });
+                closeBtn.addEventListener('click', () => panel.classList.remove('open'));
+
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const msg = input.value.trim();
+                    if (!msg) return;
+                    appendMsg(msg, 'user');
+                    input.value = '';
+                    sendBtn.disabled = true;
+                    typing.classList.remove('d-none');
+                    messages.appendChild(typing);
+                    messages.scrollTop = messages.scrollHeight;
+
+                    try {
+                        const resp = await fetch('/api/chatbot/ask', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'RequestVerificationToken': token || ''
+                            },
+                            body: JSON.stringify({ message: msg })
+                        });
+                        const data = await resp.json();
+                        typing.classList.add('d-none');
+                        if (resp.ok) {
+                            appendMsg(data.reply || 'No response.', 'bot');
+                        } else {
+                            appendMsg(data.error || 'Error contacting assistant.', 'bot');
+                        }
+                    } catch (err) {
+                        typing.classList.add('d-none');
+                        appendMsg('Network error. Please try again.', 'bot');
+                    } finally {
+                        sendBtn.disabled = false;
+                        input.focus();
+                    }
+                });
+            })();
+        </script>
+        @Html.AntiForgeryToken()
+    }
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

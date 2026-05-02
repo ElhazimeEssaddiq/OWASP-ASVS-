@@ -1,0 +1,49 @@
+## Build output
+bin/
+obj/
+out/
+publish/
+
+## Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.swp
+
+## Secrets — DO NOT COMMIT
+appsettings.Development.json
+appsettings.*.local.json
+*.pfx
+*.key
+.env
+.env.*
+secrets.json
+
+## Logs
+logs/
+*.log
+
+## OS
+Thumbs.db
+.DS_Store
+
+## Claude Code local settings
+.claude/
+
+## NuGet
+*.nupkg
+.nuget/
+packages/
+
+## Tooling
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+## EF
+*.mdf
+*.ldf

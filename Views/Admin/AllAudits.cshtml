@@ -1,0 +1,137 @@
+@model AdminAllAuditsViewModel
+@{
+    ViewData["Title"] = "All Audits";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-check me-2 text-primary"></i>All Audits</h2>
+    <span class="badge bg-primary fs-6">@Model.Audits.Count audits</span>
+</div>
+
+<!-- Filters -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form asp-action="AllAudits" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">User</label>
+                    <select name="userId" class="form-select">
+                        <option value="">All Users</option>
+                        @foreach (var u in (IEnumerable<SecurityNorms.Models.ApplicationUser>)ViewBag.Users)
+                        {
+                            if (ViewBag.SelectedUser == u.Id)
+                            {
+                                <option value="@u.Id" selected>@u.FullName</option>
+                            }
+                            else
+                            {
+                                <option value="@u.Id">@u.FullName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Standard</label>
+                    <select name="standardId" class="form-select">
+                        <option value="">All Standards</option>
+                        @foreach (var s in (IEnumerable<SecurityNorms.Models.Standard>)ViewBag.Standards)
+                        {
+                            if (ViewBag.SelectedStandard?.ToString() == s.Id.ToString())
+                            {
+                                <option value="@s.Id" selected>@s.Name @s.Version</option>
+                            }
+                            else
+                            {
+                                <option value="@s.Id">@s.Name @s.Version</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        @if (ViewBag.SelectedStatus == "InProgress")
+                        {
+                            <option value="InProgress" selected>In Progress</option>
+                        }
+                        else
+                        {
+                            <option value="InProgress">In Progress</option>
+                        }
+                        @if (ViewBag.SelectedStatus == "Completed")
+                        {
+                            <option value="Completed" selected>Completed</option>
+                        }
+                        else
+                        {
+                            <option value="Completed">Completed</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-filter me-1"></i>Filter
+                    </button>
+                    <a asp-action="AllAudits" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Project</th>
+                        <th>User</th>
+                        <th>Standard</th>
+                        <th>Level</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Updated</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var audit in Model.Audits)
+                    {
+                        <tr>
+                            <td class="fw-semibold align-middle">@audit.ProjectName</td>
+                            <td class="align-middle">@audit.UserName</td>
+                            <td class="align-middle"><small class="text-muted">@audit.StandardName</small></td>
+                            <td class="align-middle"><span class="badge bg-info text-dark">L@(audit.TargetLevel)</span></td>
+                            <td class="align-middle">
+                                @if (audit.Status == AuditSessionStatus.Completed)
+                                {
+                                    <span class="badge bg-success">Completed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">In Progress</span>
+                                }
+                            </td>
+                            <td class="align-middle"><small class="text-muted">@audit.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")</small></td>
+                            <td class="align-middle"><small class="text-muted">@audit.UpdatedAt.ToLocalTime().ToString("MMM dd, yyyy")</small></td>
+                            <td class="align-middle">
+                                <a asp-controller="Report" asp-action="Index" asp-route-id="@audit.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-bar-chart me-1"></i>Report
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (!Model.Audits.Any())
+        {
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-inbox fs-3 d-block mb-2"></i>No audits found.
+            </div>
+        }
+    </div>
+</div>

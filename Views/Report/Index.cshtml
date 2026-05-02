@@ -1,0 +1,250 @@
+@model ReportViewModel
+@{
+    ViewData["Title"] = "Audit Report";
+}
+
+<div class="d-flex justify-content-between align-items-start mb-4 no-print">
+    <h2><i class="bi bi-bar-chart me-2 text-primary"></i>Audit Report</h2>
+    <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-secondary">
+            <i class="bi bi-printer me-1"></i>Print Report
+        </button>
+        <a asp-controller="Audit" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-1"></i>Back to Audits
+        </a>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <table class="table table-sm mb-0">
+                    <tr>
+                        <th class="text-muted" style="width:40%">Project</th>
+                        <td class="fw-semibold">@Model.ProjectName</td>
+                    </tr>
+                    @if (!string.IsNullOrEmpty(Model.ProjectDescription))
+                    {
+                        <tr>
+                            <th class="text-muted">Description</th>
+                            <td>@Model.ProjectDescription</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th class="text-muted">Auditor</th>
+                        <td>@Model.AuditorName</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Standard</th>
+                        <td>@Model.StandardName</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Target Level</th>
+                        <td><span class="badge bg-info text-dark">Level @Model.TargetLevel</span></td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Date</th>
+                        <td>@Model.CreatedAt.ToLocalTime().ToString("MMMM dd, yyyy")</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted">Status</th>
+                        <td>
+                            @if (Model.Status == AuditSessionStatus.Completed)
+                            {
+                                <span class="badge bg-success">Completed</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">In Progress</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="p-3 rounded bg-light">
+                            <h3 class="fw-bold text-primary mb-0">@Model.TotalItems</h3>
+                            <small class="text-muted">Total Items</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded" style="background:#e8f5e9">
+                            <h3 class="fw-bold text-success mb-0">@Model.ValidCount</h3>
+                            <small class="text-muted">Valid / Pass</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded" style="background:#ffebee">
+                            <h3 class="fw-bold text-danger mb-0">@Model.NotValidCount</h3>
+                            <small class="text-muted">Not Valid / Fail</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded" style="background:#e3f2fd">
+                            <h3 class="fw-bold text-info mb-0">@Model.NotApplicableCount</h3>
+                            <small class="text-muted">Not Applicable</small>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="p-3 rounded bg-light">
+                            <h3 class="fw-bold mb-0">@Model.CompliancePercent%</h3>
+                            <small class="text-muted">Compliance Rate</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row g-4 mb-4 no-print">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">Status Distribution</h6>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="donutChart" style="max-height:250px"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">Compliance % by Category</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="barChart" style="max-height:250px"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row g-4 mb-4 no-print">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <h6 class="mb-0">Findings (Not Valid) per Category</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="findingsChart" style="max-height:200px"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Results -->
+<h5 class="mb-3"><i class="bi bi-list-check me-2"></i>Detailed Results</h5>
+@foreach (var cat in Model.Categories)
+{
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-header bg-primary-dark text-white d-flex align-items-center">
+            <strong>@cat.CategoryCode — @cat.CategoryName</strong>
+            <div class="ms-auto d-flex gap-2">
+                <span class="badge bg-success">✅ @cat.ValidCount</span>
+                <span class="badge bg-danger">❌ @cat.NotValidCount</span>
+                <span class="badge bg-secondary">⬛ @cat.NotApplicableCount</span>
+                <span class="badge bg-light text-dark">? @cat.UnknownCount</span>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            @foreach (var sub in cat.SubCategories)
+            {
+                <div class="px-3 py-2 bg-light border-bottom">
+                    <strong class="text-secondary">@sub.SubCategoryCode</strong>
+                    <span class="text-muted ms-1">— @sub.SubCategoryName</span>
+                </div>
+                @foreach (var item in sub.Items)
+                {
+                    <div class="px-4 py-2 border-bottom d-flex gap-3 align-items-start">
+                        <span class="badge bg-dark font-monospace mt-1">@item.ItemCode</span>
+                        <div class="flex-grow-1">
+                            <p class="mb-1 small">@item.Description</p>
+                            @if (!string.IsNullOrEmpty(item.CWE))
+                            {
+                                <small class="text-muted">CWE: @item.CWE</small>
+                            }
+                            @if (!string.IsNullOrEmpty(item.Notes))
+                            {
+                                <div class="mt-1"><small class="text-info"><i class="bi bi-chat-left-text me-1"></i>@item.Notes</small></div>
+                            }
+                        </div>
+                        <div>
+                            @{
+                                var (cls, label) = item.Status switch
+                                {
+                                    AuditResultStatus.Valid => ("badge bg-success", "✅ Valid"),
+                                    AuditResultStatus.NotValid => ("badge bg-danger", "❌ Not Valid"),
+                                    AuditResultStatus.NotApplicable => ("badge bg-secondary", "⬛ N/A"),
+                                    _ => ("badge bg-light text-dark border", "? Unknown")
+                                };
+                            }
+                            <span class="@cls">@label</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const catLabels = [@Html.Raw(string.Join(",", Model.Categories.Select(c => $"'{c.CategoryCode}'")))];
+        const complianceData = [@Html.Raw(string.Join(",", Model.Categories.Select(c => c.CompliancePercent)))];
+        const notValidData = [@Html.Raw(string.Join(",", Model.Categories.Select(c => c.NotValidCount)))];
+
+        new Chart(document.getElementById('donutChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Valid', 'Not Valid', 'Not Applicable', 'Unknown'],
+                datasets: [{
+                    data: [@Model.ValidCount, @Model.NotValidCount, @Model.NotApplicableCount, @Model.UnknownCount],
+                    backgroundColor: ['#4caf50', '#f44336', '#9e9e9e', '#e0e0e0'],
+                    borderWidth: 2
+                }]
+            },
+            options: { plugins: { legend: { position: 'bottom' } } }
+        });
+
+        new Chart(document.getElementById('barChart'), {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Compliance %',
+                    data: complianceData,
+                    backgroundColor: '#1565c0',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        new Chart(document.getElementById('findingsChart'), {
+            type: 'bar',
+            indexAxis: 'y',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Not Valid',
+                    data: notValidData,
+                    backgroundColor: '#ef5350',
+                    borderRadius: 4
+                }]
+            },
+            options: { plugins: { legend: { display: false } } }
+        });
+    </script>
+}

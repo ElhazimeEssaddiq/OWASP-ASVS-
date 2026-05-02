@@ -1,0 +1,130 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h2>
+        <p class="text-muted mb-0">Welcome back, <strong>@Model.UserName</strong></p>
+    </div>
+    <div>
+        <a asp-controller="Audit" asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Start New Audit
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="stat-icon bg-primary-light mb-3">
+                    <i class="bi bi-clipboard-data fs-2 text-primary"></i>
+                </div>
+                <h2 class="fw-bold text-primary">@Model.TotalAudits</h2>
+                <p class="text-muted mb-0">Total Audits</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="stat-icon bg-warning-light mb-3">
+                    <i class="bi bi-hourglass-split fs-2 text-warning"></i>
+                </div>
+                <h2 class="fw-bold text-warning">@Model.InProgressAudits</h2>
+                <p class="text-muted mb-0">In Progress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-0 shadow-sm">
+            <div class="card-body text-center py-4">
+                <div class="stat-icon bg-success-light mb-3">
+                    <i class="bi bi-check-circle fs-2 text-success"></i>
+                </div>
+                <h2 class="fw-bold text-success">@Model.CompletedAudits</h2>
+                <p class="text-muted mb-0">Completed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Audits</h5>
+        <a asp-controller="Audit" asp-action="Index" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.RecentAudits.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Project</th>
+                            <th>Standard</th>
+                            <th>Level</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var audit in Model.RecentAudits)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@audit.ProjectName</td>
+                                <td><small class="text-muted">@audit.StandardName</small></td>
+                                <td><span class="badge bg-info">L@(audit.TargetLevel)</span></td>
+                                <td style="min-width:140px">
+                                    <div class="progress" style="height:8px">
+                                        <div class="progress-bar bg-success" style="width:@audit.CompletionPercent%"></div>
+                                    </div>
+                                    <small class="text-muted">@audit.CompletionPercent%</small>
+                                </td>
+                                <td>
+                                    @if (audit.Status == AuditSessionStatus.Completed)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check2 me-1"></i>Completed</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-hourglass me-1"></i>In Progress</span>
+                                    }
+                                </td>
+                                <td><small class="text-muted">@audit.UpdatedAt.ToLocalTime().ToString("MMM dd, yyyy")</small></td>
+                                <td>
+                                    @if (audit.Status == AuditSessionStatus.InProgress)
+                                    {
+                                        <a asp-controller="Audit" asp-action="Checklist" asp-route-id="@audit.Id" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil me-1"></i>Resume
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Report" asp-action="Index" asp-route-id="@audit.Id" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-bar-chart me-1"></i>Report
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-clipboard-x fs-1 d-block mb-3"></i>
+                <p>No audits yet. Start your first audit!</p>
+                <a asp-controller="Audit" asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Start New Audit
+                </a>
+            </div>
+        }
+    </div>
+</div>

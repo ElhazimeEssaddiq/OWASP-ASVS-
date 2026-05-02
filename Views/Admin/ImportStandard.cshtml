@@ -1,0 +1,54 @@
+@model ImportStandardViewModel
+@{
+    ViewData["Title"] = "Import Standard";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-upload me-2"></i>Import ASVS Standard</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Upload your OWASP ASVS file — supports both <strong>XML</strong> and <strong>XLSX/XLS</strong> (Excel checklist) formats.
+                </div>
+                <form asp-action="ImportStandard" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control" placeholder="e.g., OWASP ASVS" value="OWASP ASVS" />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Version" class="form-label fw-semibold"></label>
+                        <input asp-for="Version" class="form-control" placeholder="e.g., 4.0.3" value="4.0.3" />
+                        <span asp-validation-for="Version" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="XmlFile" class="form-label fw-semibold"></label>
+                        <input asp-for="XmlFile" class="form-control" accept=".xml,.xlsx,.xls" />
+                        <span asp-validation-for="XmlFile" class="text-danger small"></span>
+                        <div class="form-text">Accepted formats: .xml (OWASP ASVS XML) or .xlsx/.xls (ASVS Checklist spreadsheet)</div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-upload me-1"></i>Import
+                        </button>
+                        <a asp-action="Standards" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

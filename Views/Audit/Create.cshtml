@@ -1,0 +1,82 @@
+@model AuditCreateViewModel
+@{
+    ViewData["Title"] = "New Audit";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Start New Audit</h5>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProjectName" class="form-label fw-semibold"></label>
+                        <input asp-for="ProjectName" class="form-control" placeholder="e.g., MyApp v2.0" />
+                        <span asp-validation-for="ProjectName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProjectDescription" class="form-label fw-semibold"></label>
+                        <textarea asp-for="ProjectDescription" class="form-control" rows="3" placeholder="Optional description of the project being audited"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StandardId" class="form-label fw-semibold"></label>
+                        <select asp-for="StandardId" asp-items="Model.Standards" class="form-select">
+                            <option value="">— Select Standard —</option>
+                        </select>
+                        <span asp-validation-for="StandardId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="TargetLevel" class="form-label fw-semibold">Target Verification Level</label>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-check level-card" id="level-card-1">
+                                    <input class="form-check-input level-radio" type="radio" name="TargetLevel"
+                                           value="1" id="level1" checked />
+                                    <label class="form-check-label w-100" for="level1">
+                                        <span class="badge bg-success mb-1">Level 1</span><br />
+                                        <small>Basic security — first-pass verification</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check level-card" id="level-card-2">
+                                    <input class="form-check-input level-radio" type="radio" name="TargetLevel"
+                                           value="2" id="level2" />
+                                    <label class="form-check-label w-100" for="level2">
+                                        <span class="badge bg-warning mb-1">Level 2</span><br />
+                                        <small>Standard — most applications</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check level-card" id="level-card-3">
+                                    <input class="form-check-input level-radio" type="radio" name="TargetLevel"
+                                           value="3" id="level3" />
+                                    <label class="form-check-label w-100" for="level3">
+                                        <span class="badge bg-danger mb-1">Level 3</span><br />
+                                        <small>Advanced — critical systems</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <span asp-validation-for="TargetLevel" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-play-fill me-1"></i>Start Audit
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
