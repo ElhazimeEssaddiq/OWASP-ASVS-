@@ -47,3 +47,9 @@ coverage/
 ## EF
 *.mdf
 *.ldf
+
+## SQLite
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

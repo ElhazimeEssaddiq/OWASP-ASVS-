@@ -9,12 +9,12 @@ ASP.NET Core 8 web application that helps security teams conduct structured audi
 - **Audit sessions** with categorized checklists, status tracking, and notes
 - **Reporting** — export audit results and view progress dashboards
 - **AI Chatbot (Gemini)** — floating assistant trained on ASVS, ISO 27001, NIST CSF, GDPR, PCI-DSS
-- **MySQL backend** with EF Core migrations and automatic ASVS dataset seeding
+- **SQLite backend** with automatic ASVS dataset seeding (no DB server needed)
 
 ## Tech Stack
 
 - ASP.NET Core 8 (MVC)
-- Entity Framework Core 8 + Pomelo MySQL provider
+- Entity Framework Core 8 + SQLite
 - ASP.NET Core Identity
 - Google Gemini API (`gemini-2.5-flash`)
 - Bootstrap 5 + Bootstrap Icons
@@ -22,7 +22,6 @@ ASP.NET Core 8 web application that helps security teams conduct structured audi
 ## Prerequisites
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download)
-- MySQL 8.x (or MariaDB) running on `localhost:3306`
 - A free [Google Gemini API key](https://aistudio.google.com/app/apikey)
 
 ## Setup
@@ -33,12 +32,7 @@ ASP.NET Core 8 web application that helps security teams conduct structured audi
    cd SecurityNorms
    ```
 
-2. **Configure the database** — edit `appsettings.json` if your MySQL credentials differ:
-   ```json
-   "DefaultConnection": "server=localhost;port=3306;database=asvs_auditor;user=root;password=;CharSet=utf8mb4;"
-   ```
-
-3. **Add your Gemini API key** — open `appsettings.json` and replace the placeholder:
+2. **Add your Gemini API key** — open `appsettings.json` and replace the placeholder:
    ```json
    "Gemini": {
      "ApiKey": "REPLACE_WITH_YOUR_GEMINI_API_KEY",
@@ -46,14 +40,14 @@ ASP.NET Core 8 web application that helps security teams conduct structured audi
    }
    ```
 
-4. **Run the app**
+3. **Run the app**
    ```bash
    dotnet run
    ```
 
-   The database, tables, and OWASP ASVS dataset are created automatically on first launch.
+   A local `asvs_auditor.db` SQLite file is created automatically with the OWASP ASVS dataset (286 verification items).
 
-5. **Open the app** at <http://localhost:5152>
+4. **Open the app** at <http://localhost:5152>
 
 ## Default Admin Account
 
